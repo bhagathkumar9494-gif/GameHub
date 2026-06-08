@@ -1,0 +1,16 @@
+.game-card{
+width:250px;
+padding:20px;
+background:#1e1e1e;
+border-radius:12px;
+text-align:center;
+}
+
+.game-card button{
+margin-top:10px;
+padding:10px 20px;
+background:#6c63ff;
+color:white;
+border:none;
+cursor:pointer;
+}
