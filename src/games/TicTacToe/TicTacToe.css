@@ -1,0 +1,183 @@
+.tictactoe-page {
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.game-header {
+  text-align: center;
+}
+
+.game-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.game-header p {
+  color: var(--text-muted);
+}
+
+.game-controls {
+  width: 100%;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.control-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-main);
+  padding: 6px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.control-btn.active {
+  background: var(--accent-purple);
+  border-color: var(--accent-cyan);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+}
+
+.scoreboard {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 20px;
+}
+
+.score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 24px;
+  border-radius: var(--radius-sm);
+  transition: all 0.3s ease;
+}
+
+.score-box.highlight {
+  background: rgba(0, 242, 254, 0.1);
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.2);
+}
+
+.score-symbol {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.score-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.score-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.x-color { color: var(--accent-cyan); }
+.o-color { color: var(--accent-pink); }
+
+.status-indicator {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-text {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.status-text.win-text {
+  color: var(--accent-neon);
+  animation: pulseGlow 1.5s infinite;
+}
+
+.status-text.tie-text {
+  color: var(--accent-gold);
+}
+
+.tictactoe-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1;
+}
+
+.cell {
+  background: rgba(22, 28, 52, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+  font-family: 'Outfit', sans-serif;
+}
+
+.cell:hover:not(:disabled) {
+  background: rgba(30, 39, 73, 1);
+  border-color: var(--accent-cyan);
+  transform: scale(1.03);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+}
+
+.cell.x {
+  color: var(--accent-cyan);
+  text-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+}
+
+.cell.o {
+  color: var(--accent-pink);
+  text-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
+}
+
+.cell.win-cell {
+  background: rgba(0, 255, 136, 0.25);
+  border-color: var(--accent-neon);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+  animation: pulseGlow 1s infinite alternate;
+}
+
+.board-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}

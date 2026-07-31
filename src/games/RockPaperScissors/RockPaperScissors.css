@@ -1,0 +1,228 @@
+.rps-page {
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.rps-controls {
+  width: 100%;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: var(--accent-purple);
+  color: #fff;
+}
+
+.streak-badge {
+  background: rgba(255, 183, 0, 0.12);
+  border: 1px solid rgba(255, 183, 0, 0.3);
+  color: var(--accent-gold);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.rules-btn {
+  font-size: 0.85rem;
+}
+
+.rules-panel {
+  width: 100%;
+  padding: 18px 24px;
+  font-size: 0.9rem;
+}
+
+.rules-panel h3 {
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.rules-panel ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+  color: var(--text-muted);
+}
+
+.arena-card {
+  width: 100%;
+  padding: 30px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: relative;
+}
+
+.fighter-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.fighter-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.fighter-box {
+  width: 130px;
+  height: 140px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px dashed rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.fighter-box.selected {
+  background: rgba(0, 242, 254, 0.08);
+  border: 2px solid var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+}
+
+.fighter-icon {
+  font-size: 3.5rem;
+}
+
+.fighter-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.vs-badge {
+  font-weight: 900;
+  font-size: 1.6rem;
+  color: var(--accent-pink);
+  background: rgba(255, 0, 127, 0.1);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 0, 127, 0.3);
+}
+
+.spinner {
+  animation: pulseGlow 0.5s infinite alternate;
+}
+
+.result-banner {
+  padding: 14px 24px;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-align: center;
+  width: 100%;
+}
+
+.result-banner.win {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+  color: var(--accent-neon);
+  animation: pulseGlow 1s infinite alternate;
+}
+
+.result-banner.loss {
+  background: rgba(255, 0, 127, 0.15);
+  border: 1px solid rgba(255, 0, 127, 0.4);
+  color: var(--accent-pink);
+}
+
+.result-banner.draw {
+  background: rgba(255, 183, 0, 0.15);
+  border: 1px solid rgba(255, 183, 0, 0.4);
+  color: var(--accent-gold);
+}
+
+.choices-section {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.choices-section h3 {
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.choices-grid {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.choice-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 90px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.choice-card:hover:not(:disabled) {
+  background: rgba(30, 39, 73, 0.9);
+  border-color: var(--accent-cyan);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 242, 254, 0.3);
+}
+
+.choice-icon {
+  font-size: 2.2rem;
+}
+
+.choice-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+}
