@@ -146,6 +146,7 @@ function SnakeGame() {
     }, SPEED_CONFIG[speed].interval);
 
     return () => clearInterval(gameInterval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasStarted, isPaused, isGameOver, food, speed, score, highScore]);
 
   const handleGameOver = () => {

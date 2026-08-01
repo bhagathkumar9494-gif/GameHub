@@ -71,6 +71,7 @@ function MemoryGame() {
 
   useEffect(() => {
     initGame(difficulty, theme);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [difficulty, theme]);
 
   const handleCardClick = (index) => {

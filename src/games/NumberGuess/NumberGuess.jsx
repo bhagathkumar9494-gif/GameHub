@@ -41,6 +41,7 @@ function NumberGuess() {
 
   useEffect(() => {
     initGame(difficulty);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [difficulty]);
 
   const handleGuessSubmit = (e) => {

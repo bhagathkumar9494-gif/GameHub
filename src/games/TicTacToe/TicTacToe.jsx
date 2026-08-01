@@ -18,7 +18,7 @@ function TicTacToe() {
   const [isXNext, setIsXNext] = useState(true);
   const [vsAI, setVsAI] = useState(true);
   const [aiDifficulty, setAiDifficulty] = useState("smart"); // "easy" or "smart"
-  const [playerSymbol, setPlayerSymbol] = useState("X");
+  const [playerSymbol] = useState("X");
   const [winningLine, setWinningLine] = useState(null);
   const [winner, setWinner] = useState(null); // 'X', 'O', or 'Tie'
   
@@ -108,6 +108,7 @@ function TicTacToe() {
       }, 400);
       return () => clearTimeout(timer);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isXNext, winner, vsAI, board]);
 
   const handleCellClick = (index, isAi = false) => {
