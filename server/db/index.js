@@ -52,8 +52,13 @@ const initDb = async () => {
     await pool.query(createFavoritesTable);
     console.log("✅ PostgreSQL tables (users, favorites) verified/created successfully.");
   } catch (error) {
-    console.error("⚠️ PostgreSQL DB auto-initialization error:", error.message);
-    console.warn("Please ensure PostgreSQL is running and credentials in .env are correct.");
+    if (error.code === "ECONNREFUSED") {
+      console.error("⚠️ PostgreSQL DB Connection Error: ECONNREFUSED");
+      console.error("👉 No PostgreSQL server is running at localhost:5432.");
+      console.error("👉 Fix: Start your local PostgreSQL service or paste a free cloud database URL (e.g. Supabase/Neon) into .env!");
+    } else {
+      console.error("⚠️ PostgreSQL DB Error:", error.message || error);
+    }
   }
 };
 
