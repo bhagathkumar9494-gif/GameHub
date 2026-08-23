@@ -25,11 +25,23 @@ export const AuthProvider = ({ children }) => {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      const res = await fetch(endpoint, { ...options, headers });
-      const data = await res.json();
+      let res;
+      try {
+        res = await fetch(endpoint, { ...options, headers });
+      } catch (networkErr) {
+        throw new Error("Unable to connect to backend server. Please make sure 'npm run server' is running on port 5000.");
+      }
+
+      const text = await res.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch (jsonErr) {
+        throw new Error(`Server returned invalid response (${res.status}). Please ensure the backend server ('npm run server') is running.`);
+      }
 
       if (!res.ok) {
-        throw new Error(data.message || "An API error occurred");
+        throw new Error(data.message || `Server error (${res.status})`);
       }
 
       return data;
