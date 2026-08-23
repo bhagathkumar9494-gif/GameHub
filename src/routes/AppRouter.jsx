@@ -13,6 +13,7 @@ import NumberGuess from "../games/NumberGuess/NumberGuess";
 import RockPaperScissors from "../games/RockPaperScissors/RockPaperScissors";
 import MemoryGame from "../games/MemoryGame/MemoryGame";
 import SnakeGame from "../games/SnakeGame/SnakeGame";
+import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 
 function AppRouter() {
  return (
@@ -24,17 +25,17 @@ function AppRouter() {
 
     <Route exact path="/games" component={Games} />
 
-    <Route exact path="/stats" component={Stats} />
+    <ProtectedRoute exact path="/stats" component={Stats} />
 
-    <Route exact path="/tictactoe" component={TicTacToe} />
+    <ProtectedRoute exact path="/tictactoe" component={TicTacToe} />
 
-    <Route exact path="/numberguess" component={NumberGuess} />
+    <ProtectedRoute exact path="/numberguess" component={NumberGuess} />
 
-    <Route exact path="/rps" component={RockPaperScissors} />
+    <ProtectedRoute exact path="/rps" component={RockPaperScissors} />
 
-    <Route exact path="/memory" component={MemoryGame} />
+    <ProtectedRoute exact path="/memory" component={MemoryGame} />
 
-    <Route exact path="/snake" component={SnakeGame} />
+    <ProtectedRoute exact path="/snake" component={SnakeGame} />
 
    </Switch>
 

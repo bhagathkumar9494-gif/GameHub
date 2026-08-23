@@ -6,7 +6,7 @@ import "./GameCard.css";
 
 function GameCard({ gameId, title, path, icon, description, category, badgeText }) {
   const history = useHistory();
-  const { isFavorite, toggleFavorite } = useContext(AuthContext);
+  const { isFavorite, toggleFavorite, isAuthenticated, openAuthModal } = useContext(AuthContext);
 
   // Derive game identifier from prop or title
   const id = gameId || title.toLowerCase().replace(/\s+/g, "");
@@ -14,6 +14,10 @@ function GameCard({ gameId, title, path, icon, description, category, badgeText 
 
   const handlePlay = () => {
     soundManager.playClick();
+    if (!isAuthenticated) {
+      openAuthModal("login", "Please login or create an account to play games!");
+      return;
+    }
     history.push(path);
   };
 

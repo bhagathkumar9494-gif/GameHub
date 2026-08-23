@@ -18,7 +18,7 @@ function ProtectedRoute({ component: Component, ...rest }) {
         }
 
         if (!isAuthenticated) {
-          openAuthModal("login", "You must be signed in to access this page.");
+          openAuthModal("login", "Please login or create an account to play games!");
           return <Redirect to="/games" />;
         }
 
