@@ -1,18 +1,41 @@
+import { useContext } from "react";
 import { useHistory } from "react-router-dom";
 import { soundManager } from "../../utils/sound";
+import { AuthContext } from "../../context/AuthContext";
 import "./GameCard.css";
 
-function GameCard({ title, path, icon, description, category, badgeText }) {
+function GameCard({ gameId, title, path, icon, description, category, badgeText }) {
   const history = useHistory();
+  const { isFavorite, toggleFavorite } = useContext(AuthContext);
+
+  // Derive game identifier from prop or title
+  const id = gameId || title.toLowerCase().replace(/\s+/g, "");
+  const favorited = isFavorite(id);
 
   const handlePlay = () => {
     soundManager.playClick();
     history.push(path);
   };
 
+  const handleFavClick = (e) => {
+    e.stopPropagation();
+    soundManager.playClick();
+    toggleFavorite(id);
+  };
+
   return (
     <div className="game-card" onClick={handlePlay}>
-      {badgeText && <span className="game-badge">{badgeText}</span>}
+      <div className="game-card-top-actions">
+        {badgeText && <span className="game-badge">{badgeText}</span>}
+        <button
+          className={`favorite-btn ${favorited ? "is-favorite" : ""}`}
+          onClick={handleFavClick}
+          title={favorited ? "Remove from Favorites" : "Add to Favorites"}
+          aria-label="Toggle Favorite"
+        >
+          {favorited ? "❤️" : "🤍"}
+        </button>
+      </div>
 
       <div className="game-card-icon-wrapper">
         <span className="game-card-icon">{icon || "🎮"}</span>

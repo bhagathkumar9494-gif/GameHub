@@ -1,15 +1,18 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import GameCard from "../../components/GameCard/GameCard";
+import { AuthContext } from "../../context/AuthContext";
 import "./Games.css";
 
 function Games() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const { favorites } = useContext(AuthContext);
 
   const allGames = [
     {
+      gameId: "tictactoe",
       title: "Tic Tac Toe",
       path: "/tictactoe",
       icon: "❌⭕",
@@ -18,6 +21,7 @@ function Games() {
       badgeText: "PvP / AI"
     },
     {
+      gameId: "numberguess",
       title: "Number Guess",
       path: "/numberguess",
       icon: "🔢",
@@ -26,6 +30,7 @@ function Games() {
       badgeText: "Hints"
     },
     {
+      gameId: "rps",
       title: "Rock Paper Scissors",
       path: "/rps",
       icon: "✊📄✂️",
@@ -34,6 +39,7 @@ function Games() {
       badgeText: "Modes"
     },
     {
+      gameId: "memory",
       title: "Memory Card Game",
       path: "/memory",
       icon: "🧠",
@@ -42,6 +48,7 @@ function Games() {
       badgeText: "Brain"
     },
     {
+      gameId: "snake",
       title: "Snake Game",
       path: "/snake",
       icon: "🐍",
@@ -51,10 +58,18 @@ function Games() {
     }
   ];
 
-  const categories = ["All", "Strategy", "Puzzle", "Action", "Arcade"];
+  const categories = ["All", "❤️ Favorites", "Strategy", "Puzzle", "Action", "Arcade"];
 
   const filteredGames = allGames.filter((game) => {
-    const matchesCategory = activeCategory === "All" || game.category === activeCategory;
+    let matchesCategory = false;
+    if (activeCategory === "All") {
+      matchesCategory = true;
+    } else if (activeCategory === "❤️ Favorites") {
+      matchesCategory = favorites.includes(game.gameId);
+    } else {
+      matchesCategory = game.category === activeCategory;
+    }
+
     const matchesSearch = game.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           game.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
@@ -103,7 +118,8 @@ function Games() {
           <div className="games-grid">
             {filteredGames.map((game) => (
               <GameCard
-                key={game.title}
+                key={game.gameId}
+                gameId={game.gameId}
                 title={game.title}
                 path={game.path}
                 icon={game.icon}
@@ -116,7 +132,11 @@ function Games() {
         ) : (
           <div className="no-games-found">
             <span className="empty-icon">🎮</span>
-            <h3>No games found matching "{searchQuery}"</h3>
+            <h3>
+              {activeCategory === "❤️ Favorites" && favorites.length === 0
+                ? "No favorite games saved yet! Click the heart icon on any game to save it."
+                : `No games found matching "${searchQuery}"`}
+            </h3>
             <button className="btn-secondary" onClick={() => { setSearchQuery(""); setActiveCategory("All"); }}>
               Reset Filters
             </button>
