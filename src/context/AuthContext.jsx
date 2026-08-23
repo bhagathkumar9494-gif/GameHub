@@ -3,6 +3,7 @@ import { createContext, useState, useEffect, useCallback } from "react";
 export const AuthContext = createContext();
 
 const TOKEN_KEY = "gameverse_jwt_token";
+const API_BASE_URL = process.env.REACT_APP_API_URL || "";
 
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || null);
@@ -25,11 +26,13 @@ export const AuthProvider = ({ children }) => {
         headers["Authorization"] = `Bearer ${token}`;
       }
 
+      const fullUrl = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${endpoint}`;
+
       let res;
       try {
-        res = await fetch(endpoint, { ...options, headers });
+        res = await fetch(fullUrl, { ...options, headers });
       } catch (networkErr) {
-        throw new Error("Unable to connect to backend server. Please make sure 'npm run server' is running on port 5000.");
+        throw new Error(`Unable to connect to backend server${API_BASE_URL ? ` at ${API_BASE_URL}` : ""}. Please make sure the server is running.`);
       }
 
       const text = await res.text();

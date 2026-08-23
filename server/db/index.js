@@ -1,9 +1,12 @@
 const { Pool } = require("pg");
 
+const isProduction = process.env.NODE_ENV === "production";
+const isCloudDb = process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost") && !process.env.DATABASE_URL.includes("127.0.0.1");
+
 const poolConfig = process.env.DATABASE_URL
   ? {
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+      ssl: isProduction || isCloudDb ? { rejectUnauthorized: false } : false,
     }
   : {
       user: process.env.PGUSER || "postgres",
