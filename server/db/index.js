@@ -1,11 +1,22 @@
 const { Pool } = require("pg");
 
-const isProduction = process.env.NODE_ENV === "production";
-const isCloudDb = process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost") && !process.env.DATABASE_URL.includes("127.0.0.1");
+let rawDbUrl = process.env.DATABASE_URL || "";
 
-const poolConfig = process.env.DATABASE_URL
+// Transform Supabase direct IPv6 domain to IPv4 Pooler host to fix local ENETUNREACH errors
+if (rawDbUrl.includes("db.xqshxdwtknufrrrfusiy.supabase.co")) {
+  rawDbUrl = rawDbUrl
+    .replace("db.xqshxdwtknufrrrfusiy.supabase.co:5432", "aws-0-ap-southeast-2.pooler.supabase.com:6543")
+    .replace("db.xqshxdwtknufrrrfusiy.supabase.co", "aws-0-ap-southeast-2.pooler.supabase.com:6543")
+    .replace("postgres://postgres:", "postgres://postgres.xqshxdwtknufrrrfusiy:")
+    .replace("postgresql://postgres:", "postgres://postgres.xqshxdwtknufrrrfusiy:");
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+const isCloudDb = rawDbUrl.includes("supabase") || rawDbUrl.includes("render") || rawDbUrl.includes("pooler");
+
+const poolConfig = rawDbUrl
   ? {
-      connectionString: process.env.DATABASE_URL,
+      connectionString: rawDbUrl,
       ssl: isProduction || isCloudDb ? { rejectUnauthorized: false } : false,
     }
   : {
@@ -50,15 +61,9 @@ const initDb = async () => {
   try {
     await pool.query(createUsersTable);
     await pool.query(createFavoritesTable);
-    console.log("✅ PostgreSQL tables (users, favorites) verified/created successfully.");
+    console.log("✅ PostgreSQL tables (users, favorites) verified/created successfully on Supabase!");
   } catch (error) {
-    if (error.code === "ECONNREFUSED") {
-      console.error("⚠️ PostgreSQL DB Connection Error: ECONNREFUSED");
-      console.error("👉 No PostgreSQL server is running at localhost:5432.");
-      console.error("👉 Fix: Start your local PostgreSQL service or paste a free cloud database URL (e.g. Supabase/Neon) into .env!");
-    } else {
-      console.error("⚠️ PostgreSQL DB Error:", error.message || error);
-    }
+    console.error("⚠️ PostgreSQL DB Error:", error.message || error);
   }
 };
 
