@@ -1,25 +1,54 @@
-import { createContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useState, useEffect, useCallback, ReactNode } from "react";
 
-export const AuthContext = createContext();
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  created_at?: string;
+}
+
+export interface AuthContextType {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  loading: boolean;
+  favorites: string[];
+  authModalOpen: boolean;
+  authModalMode: "login" | "register";
+  authNotice: string;
+  openAuthModal: (mode?: "login" | "register", notice?: string) => void;
+  closeAuthModal: () => void;
+  login: (email: string, password: string) => Promise<any>;
+  register: (name: string, email: string, password: string) => Promise<any>;
+  logout: () => void;
+  toggleFavorite: (gameId: string) => Promise<void>;
+  isFavorite: (gameId: string) => boolean;
+}
+
+export const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
 const TOKEN_KEY = "gameverse_jwt_token";
 const API_BASE_URL = process.env.REACT_APP_API_URL || "";
 
-export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || null);
-  const [user, setUser] = useState(null);
-  const [favorites, setFavorites] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState("login"); // 'login' | 'register'
-  const [authNotice, setAuthNotice] = useState("");
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY) || null);
+  const [user, setUser] = useState<User | null>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [authModalMode, setAuthModalMode] = useState<"login" | "register">("login");
+  const [authNotice, setAuthNotice] = useState<string>("");
 
   // Helper for making authorized API requests
   const apiFetch = useCallback(
-    async (endpoint, options = {}) => {
-      const headers = {
+    async (endpoint: string, options: RequestInit = {}) => {
+      const headers: Record<string, string> = {
         "Content-Type": "application/json",
-        ...(options.headers || {}),
+        ...((options.headers as Record<string, string>) || {}),
       };
 
       if (token) {
@@ -28,7 +57,7 @@ export const AuthProvider = ({ children }) => {
 
       const fullUrl = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${endpoint}`;
 
-      let res;
+      let res: Response;
       try {
         res = await fetch(fullUrl, { ...options, headers });
       } catch (networkErr) {
@@ -36,7 +65,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       const text = await res.text();
-      let data = {};
+      let data: any = {};
       try {
         data = text ? JSON.parse(text) : {};
       } catch (jsonErr) {
@@ -60,7 +89,7 @@ export const AuthProvider = ({ children }) => {
       if (data.success) {
         setFavorites(data.gameIds || []);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.warn("Failed to fetch favorites:", err.message);
     }
   }, [token, apiFetch]);
@@ -76,7 +105,7 @@ export const AuthProvider = ({ children }) => {
           } else {
             logout();
           }
-        } catch (err) {
+        } catch (err: any) {
           console.warn("Session expired or invalid token:", err.message);
           logout();
         }
@@ -90,7 +119,7 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, [token, apiFetch, fetchFavorites]);
 
-  const openAuthModal = (mode = "login", notice = "") => {
+  const openAuthModal = (mode: "login" | "register" = "login", notice: string = "") => {
     setAuthModalMode(mode);
     setAuthNotice(notice);
     setAuthModalOpen(true);
@@ -101,7 +130,7 @@ export const AuthProvider = ({ children }) => {
     setAuthNotice("");
   };
 
-  const login = async (email, password) => {
+  const login = async (email: string, password: string) => {
     const data = await apiFetch("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
@@ -117,7 +146,7 @@ export const AuthProvider = ({ children }) => {
     throw new Error(data.message || "Login failed");
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name: string, email: string, password: string) => {
     const data = await apiFetch("/api/auth/register", {
       method: "POST",
       body: JSON.stringify({ name, email, password }),
@@ -140,7 +169,7 @@ export const AuthProvider = ({ children }) => {
     setFavorites([]);
   };
 
-  const toggleFavorite = async (gameId) => {
+  const toggleFavorite = async (gameId: string) => {
     if (!token || !user) {
       openAuthModal("login", "Please login or create an account to save favorite games!");
       return;
@@ -163,14 +192,14 @@ export const AuthProvider = ({ children }) => {
           body: JSON.stringify({ gameId }),
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to toggle favorite:", err.message);
       // Revert favorites on error
       fetchFavorites();
     }
   };
 
-  const isFavorite = (gameId) => favorites.includes(gameId);
+  const isFavorite = (gameId: string) => favorites.includes(gameId);
 
   return (
     <AuthContext.Provider

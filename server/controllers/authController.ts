@@ -1,13 +1,15 @@
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const db = require("../db");
+import { Request, Response, NextFunction } from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { query } from "../db";
+import { AuthRequest } from "../middleware/authMiddleware";
 
 const JWT_SECRET = process.env.JWT_SECRET || "gameverse_jwt_secret_key_2026";
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
-const registerUser = async (req, res, next) => {
+export const registerUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { name, email, password } = req.body;
 
@@ -21,7 +23,7 @@ const registerUser = async (req, res, next) => {
     const trimmedEmail = email.trim().toLowerCase();
 
     // Parameterized query to check existing user
-    const existingUserRes = await db.query("SELECT * FROM users WHERE LOWER(email) = $1", [trimmedEmail]);
+    const existingUserRes = await query("SELECT * FROM users WHERE LOWER(email) = $1", [trimmedEmail]);
     if (existingUserRes.rows.length > 0) {
       return res.status(400).json({
         success: false,
@@ -34,7 +36,7 @@ const registerUser = async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Parameterized query to insert new user
-    const insertRes = await db.query(
+    const insertRes = await query(
       "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email, created_at",
       [name.trim(), trimmedEmail, hashedPassword]
     );
@@ -67,7 +69,7 @@ const registerUser = async (req, res, next) => {
 // @desc    Authenticate user & get token
 // @route   POST /api/auth/login
 // @access  Public
-const loginUser = async (req, res, next) => {
+export const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, password } = req.body;
 
@@ -81,7 +83,7 @@ const loginUser = async (req, res, next) => {
     const trimmedEmail = email.trim().toLowerCase();
 
     // Parameterized query to find user
-    const userRes = await db.query("SELECT * FROM users WHERE LOWER(email) = $1", [trimmedEmail]);
+    const userRes = await query("SELECT * FROM users WHERE LOWER(email) = $1", [trimmedEmail]);
     if (userRes.rows.length === 0) {
       return res.status(401).json({
         success: false,
@@ -126,9 +128,13 @@ const loginUser = async (req, res, next) => {
 // @desc    Get current user profile
 // @route   GET /api/auth/me
 // @access  Private
-const getMe = async (req, res, next) => {
+export const getMe = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const userRes = await db.query(
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Unauthorized." });
+    }
+
+    const userRes = await query(
       "SELECT id, name, email, created_at FROM users WHERE id = $1",
       [req.user.id]
     );
@@ -147,10 +153,4 @@ const getMe = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-};
-
-module.exports = {
-  registerUser,
-  loginUser,
-  getMe,
 };

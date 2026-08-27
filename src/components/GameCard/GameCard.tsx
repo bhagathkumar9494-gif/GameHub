@@ -1,10 +1,20 @@
-import { useContext } from "react";
+import React, { useContext, MouseEvent } from "react";
 import { useHistory } from "react-router-dom";
 import { soundManager } from "../../utils/sound";
 import { AuthContext } from "../../context/AuthContext";
 import "./GameCard.css";
 
-function GameCard({ gameId, title, path, icon, description, category, badgeText }) {
+export interface GameCardProps {
+  gameId?: string;
+  title: string;
+  path: string;
+  icon?: string;
+  description?: string;
+  category?: string;
+  badgeText?: string;
+}
+
+const GameCard: React.FC<GameCardProps> = ({ gameId, title, path, icon, description, category, badgeText }) => {
   const history = useHistory();
   const { isFavorite, toggleFavorite, isAuthenticated, openAuthModal } = useContext(AuthContext);
 
@@ -21,7 +31,7 @@ function GameCard({ gameId, title, path, icon, description, category, badgeText 
     history.push(path);
   };
 
-  const handleFavClick = (e) => {
+  const handleFavClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     soundManager.playClick();
     toggleFavorite(id);
@@ -55,13 +65,13 @@ function GameCard({ gameId, title, path, icon, description, category, badgeText 
           {description || "Challenge yourself and test your skills in this classic arcade game!"}
         </p>
 
-        <button className="play-button" onClick={(e) => { e.stopPropagation(); handlePlay(); }}>
+        <button className="play-button" onClick={(e: MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); handlePlay(); }}>
           <span>PLAY NOW</span>
           <span className="arrow-icon">▶</span>
         </button>
       </div>
     </div>
   );
-}
+};
 
 export default GameCard;

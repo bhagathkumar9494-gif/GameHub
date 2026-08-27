@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import React, { useContext } from "react";
 import { useHistory } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
@@ -8,7 +8,7 @@ import { soundManager } from "../../utils/sound";
 
 import "./Home.css";
 
-function Home() {
+const Home: React.FC = () => {
   const history = useHistory();
   const { wins, losses, totalPlayed } = useContext(ScoreContext);
 
@@ -136,6 +136,6 @@ function Home() {
       <Footer />
     </div>
   );
-}
+};
 
 export default Home;

@@ -1,16 +1,16 @@
-import { useContext } from "react";
+import React, { useContext } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ScoreContext } from "../../context/ScoreContext";
 import { AuthContext } from "../../context/AuthContext";
 import AuthModal from "../AuthModal/AuthModal";
 import "./Navbar.css";
 
-function Navbar() {
+const Navbar: React.FC = () => {
   const location = useLocation();
   const { wins, soundMuted, toggleSound } = useContext(ScoreContext);
   const { user, isAuthenticated, openAuthModal, logout } = useContext(AuthContext);
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path: string) => location.pathname === path;
 
   return (
     <>
@@ -47,7 +47,7 @@ function Navbar() {
               {soundMuted ? "🔇" : "🔊"}
             </button>
 
-            {isAuthenticated ? (
+            {isAuthenticated && user ? (
               <div className="user-profile-menu">
                 <div className="user-badge" title={user.email}>
                   <span className="avatar-circle">{user.name ? user.name.charAt(0).toUpperCase() : "👤"}</span>
@@ -68,6 +68,6 @@ function Navbar() {
       <AuthModal />
     </>
   );
-}
+};
 
 export default Navbar;

@@ -1,39 +1,51 @@
-import { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import { ScoreContext } from "../../context/ScoreContext";
 import { soundManager } from "../../utils/sound";
 import "./MemoryGame.css";
 
-const THEMES = {
+interface CardItem {
+  id: string;
+  symbol: string;
+  pairId: number;
+}
+
+const THEMES: Record<string, string[]> = {
   emojis: ["🚀", "👾", "🍕", "🎸", "💎", "🔥", "🦄", "⚡", "🔮", "🥑", "🏆", "🎯"],
   gaming: ["🎮", "🕹️", "⚔️", "🛡️", "🏹", "👑", "💣", "🧪", "🔑", "🗝️", "💎", "⭐"],
   space: ["🪐", "🌕", "☄️", "🛸", "🛰️", "🌌", "⭐", "👨‍🚀", " Alien ", "⚡", "☀️", "🌍"]
 };
 
-const DIFFICULTY = {
+interface DiffConfig {
+  name: string;
+  pairs: number;
+  cols: number;
+}
+
+const DIFFICULTY: Record<string, DiffConfig> = {
   easy: { name: "Easy (4x3)", pairs: 6, cols: 4 },
   medium: { name: "Medium (4x4)", pairs: 8, cols: 4 },
   hard: { name: "Hard (6x4)", pairs: 12, cols: 6 }
 };
 
-function MemoryGame() {
+const MemoryGame: React.FC = () => {
   const { recordResult } = useContext(ScoreContext);
 
-  const [difficulty, setDifficulty] = useState("medium");
-  const [theme, setTheme] = useState("emojis");
+  const [difficulty, setDifficulty] = useState<string>("medium");
+  const [theme, setTheme] = useState<string>("emojis");
   
-  const [cards, setCards] = useState([]);
-  const [flipped, setFlipped] = useState([]); // indices of currently flipped cards
-  const [matched, setMatched] = useState([]); // array of matched card ids
-  const [moves, setMoves] = useState(0);
-  const [time, setTime] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isWon, setIsWon] = useState(false);
+  const [cards, setCards] = useState<CardItem[]>([]);
+  const [flipped, setFlipped] = useState<number[]>([]); // indices of currently flipped cards
+  const [matched, setMatched] = useState<number[]>([]); // array of matched pairIds
+  const [moves, setMoves] = useState<number>(0);
+  const [time, setTime] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isWon, setIsWon] = useState<boolean>(false);
 
   // Timer effect
   useEffect(() => {
-    let interval = null;
+    let interval: any = null;
     if (isPlaying && !isWon) {
       interval = setInterval(() => {
         setTime((prev) => prev + 1);
@@ -45,13 +57,13 @@ function MemoryGame() {
   }, [isPlaying, isWon]);
 
   // Start / restart game
-  const initGame = (diffKey = difficulty, themeKey = theme) => {
+  const initGame = (diffKey: string = difficulty, themeKey: string = theme) => {
     soundManager.playClick();
     const config = DIFFICULTY[diffKey];
     const pool = THEMES[themeKey].slice(0, config.pairs);
     
     // Create pair items
-    let cardPairs = [];
+    let cardPairs: CardItem[] = [];
     pool.forEach((symbol, index) => {
       cardPairs.push({ id: `${index}-a`, symbol, pairId: index });
       cardPairs.push({ id: `${index}-b`, symbol, pairId: index });
@@ -74,7 +86,7 @@ function MemoryGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [difficulty, theme]);
 
-  const handleCardClick = (index) => {
+  const handleCardClick = (index: number) => {
     if (flipped.length >= 2 || flipped.includes(index) || matched.includes(cards[index].pairId)) {
       return;
     }
@@ -211,6 +223,6 @@ function MemoryGame() {
       <Footer />
     </div>
   );
-}
+};
 
 export default MemoryGame;

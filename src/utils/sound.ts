@@ -1,16 +1,14 @@
 // Web Audio API synthesizer for retro arcade sound effects without external audio files
 
 class SoundManager {
-  constructor() {
-    this.audioCtx = null;
-    this.muted = false;
-  }
+  private audioCtx: AudioContext | null = null;
+  private muted: boolean = false;
 
-  init() {
+  init(): void {
     if (!this.audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) {
-        this.audioCtx = new AudioContext();
+      const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioContextClass) {
+        this.audioCtx = new AudioContextClass();
       }
     }
     if (this.audioCtx && this.audioCtx.state === "suspended") {
@@ -18,11 +16,11 @@ class SoundManager {
     }
   }
 
-  setMuted(isMuted) {
+  setMuted(isMuted: boolean): void {
     this.muted = isMuted;
   }
 
-  playClick() {
+  playClick(): void {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;
@@ -47,7 +45,7 @@ class SoundManager {
     }
   }
 
-  playMove() {
+  playMove(): void {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;
@@ -72,7 +70,7 @@ class SoundManager {
     }
   }
 
-  playMatch() {
+  playMatch(): void {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;
@@ -100,7 +98,7 @@ class SoundManager {
     }
   }
 
-  playWin() {
+  playWin(): void {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;
@@ -108,6 +106,7 @@ class SoundManager {
     try {
       const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
       notes.forEach((freq, idx) => {
+        if (!this.audioCtx) return;
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
         const startTime = this.audioCtx.currentTime + idx * 0.1;
@@ -129,7 +128,7 @@ class SoundManager {
     }
   }
 
-  playLoss() {
+  playLoss(): void {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;
@@ -137,6 +136,7 @@ class SoundManager {
     try {
       const notes = [400, 350, 300, 250];
       notes.forEach((freq, idx) => {
+        if (!this.audioCtx) return;
         const osc = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
         const startTime = this.audioCtx.currentTime + idx * 0.12;
@@ -158,7 +158,7 @@ class SoundManager {
     }
   }
 
-  playEat() {
+  playEat(): void {
     if (this.muted) return;
     this.init();
     if (!this.audioCtx) return;

@@ -1,10 +1,15 @@
-const db = require("../db");
+import { Response, NextFunction } from "express";
+import { query } from "../db";
+import { AuthRequest } from "../middleware/authMiddleware";
 
 // @desc    Add a game to user's favorites
 // @route   POST /api/favorites
 // @access  Private
-const addFavorite = async (req, res, next) => {
+export const addFavorite = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Unauthorized." });
+    }
     const userId = req.user.id;
     const gameId = req.body.gameId || req.body.game_id;
 
@@ -16,7 +21,7 @@ const addFavorite = async (req, res, next) => {
     }
 
     // Parameterized query to check if duplicate
-    const checkRes = await db.query(
+    const checkRes = await query(
       "SELECT * FROM favorites WHERE user_id = $1 AND game_id = $2",
       [userId, gameId]
     );
@@ -30,7 +35,7 @@ const addFavorite = async (req, res, next) => {
     }
 
     // Parameterized query to insert favorite
-    const insertRes = await db.query(
+    const insertRes = await query(
       "INSERT INTO favorites (user_id, game_id) VALUES ($1, $2) RETURNING *",
       [userId, gameId]
     );
@@ -48,12 +53,15 @@ const addFavorite = async (req, res, next) => {
 // @desc    Get user's favorites list
 // @route   GET /api/favorites
 // @access  Private
-const getFavorites = async (req, res, next) => {
+export const getFavorites = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Unauthorized." });
+    }
     const userId = req.user.id;
 
     // Parameterized query
-    const favRes = await db.query(
+    const favRes = await query(
       "SELECT id, game_id, created_at FROM favorites WHERE user_id = $1 ORDER BY created_at DESC",
       [userId]
     );
@@ -61,7 +69,7 @@ const getFavorites = async (req, res, next) => {
     return res.json({
       success: true,
       favorites: favRes.rows,
-      gameIds: favRes.rows.map((row) => row.game_id),
+      gameIds: favRes.rows.map((row: any) => row.game_id),
     });
   } catch (error) {
     next(error);
@@ -71,8 +79,11 @@ const getFavorites = async (req, res, next) => {
 // @desc    Remove a game from favorites
 // @route   DELETE /api/favorites/:gameId
 // @access  Private
-const removeFavorite = async (req, res, next) => {
+export const removeFavorite = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Unauthorized." });
+    }
     const userId = req.user.id;
     const { gameId } = req.params;
 
@@ -84,7 +95,7 @@ const removeFavorite = async (req, res, next) => {
     }
 
     // Parameterized query
-    const deleteRes = await db.query(
+    const deleteRes = await query(
       "DELETE FROM favorites WHERE user_id = $1 AND game_id = $2 RETURNING *",
       [userId, gameId]
     );
@@ -104,10 +115,4 @@ const removeFavorite = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-};
-
-module.exports = {
-  addFavorite,
-  getFavorites,
-  removeFavorite,
 };

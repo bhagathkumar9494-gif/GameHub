@@ -1,11 +1,38 @@
-import { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect, ReactNode } from "react";
 import { soundManager } from "../utils/sound";
 
-export const ScoreContext = createContext();
+export interface GameStats {
+  wins: number;
+  losses: number;
+  ties: number;
+  totalPlayed: number;
+  tictactoe?: { wins?: number; losses?: number; ties?: number; played?: number };
+  numberguess?: { wins?: number; losses?: number; bestGuesses?: number | null; played?: number };
+  rps?: { wins?: number; losses?: number; ties?: number; maxStreak?: number; played?: number };
+  memory?: { wins?: number; losses?: number; bestTime?: number | null; played?: number };
+  snake?: { highScore?: number; played?: number };
+  [key: string]: any;
+}
+
+export interface ScoreContextType {
+  wins: number;
+  losses: number;
+  ties: number;
+  totalPlayed: number;
+  stats: GameStats;
+  soundMuted: boolean;
+  toggleSound: () => void;
+  recordResult: (gameId: string | null, result: "win" | "loss" | "tie", extraData?: Record<string, any>) => void;
+  resetAllStats: () => void;
+  setWins: (val?: any) => void;
+  setLosses: (val?: any) => void;
+}
+
+export const ScoreContext = createContext<ScoreContextType>({} as ScoreContextType);
 
 const STORAGE_KEY = "gameverse_stats_v2";
 
-const initialStats = {
+const initialStats: GameStats = {
   wins: 0,
   losses: 0,
   ties: 0,
@@ -17,8 +44,12 @@ const initialStats = {
   snake: { highScore: 0, played: 0 }
 };
 
-export const ScoreProvider = ({ children }) => {
-  const [stats, setStats] = useState(() => {
+interface ScoreProviderProps {
+  children: ReactNode;
+}
+
+export const ScoreProvider: React.FC<ScoreProviderProps> = ({ children }) => {
+  const [stats, setStats] = useState<GameStats>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -30,7 +61,7 @@ export const ScoreProvider = ({ children }) => {
     return initialStats;
   });
 
-  const [soundMuted, setSoundMuted] = useState(false);
+  const [soundMuted, setSoundMuted] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -48,7 +79,7 @@ export const ScoreProvider = ({ children }) => {
     });
   };
 
-  const recordResult = (gameId, result, extraData = {}) => {
+  const recordResult = (gameId: string | null, result: "win" | "loss" | "tie", extraData: Record<string, any> = {}) => {
     setStats((prev) => {
       const newStats = { ...prev };
       newStats.totalPlayed += 1;
@@ -65,7 +96,7 @@ export const ScoreProvider = ({ children }) => {
 
       if (gameId && newStats[gameId]) {
         const gameObj = { ...newStats[gameId] };
-        gameObj.played += 1;
+        gameObj.played = (gameObj.played || 0) + 1;
 
         if (result === "win") gameObj.wins = (gameObj.wins || 0) + 1;
         if (result === "loss") gameObj.losses = (gameObj.losses || 0) + 1;
@@ -121,9 +152,8 @@ export const ScoreProvider = ({ children }) => {
         toggleSound,
         recordResult,
         resetAllStats,
-        // Legacy setter fallbacks
-        setWins: (val) => recordResult(null, "win"),
-        setLosses: (val) => recordResult(null, "loss")
+        setWins: () => recordResult(null, "win"),
+        setLosses: () => recordResult(null, "loss")
       }}
     >
       {children}

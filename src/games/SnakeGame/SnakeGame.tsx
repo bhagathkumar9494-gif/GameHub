@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useContext } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import { ScoreContext } from "../../context/ScoreContext";
@@ -8,38 +8,52 @@ import "./SnakeGame.css";
 const GRID_SIZE = 20; // 20x20 grid
 const CELL_SIZE = 20; // 20px per cell -> 400x400 canvas
 
-const SPEED_CONFIG = {
+interface SpeedConfig {
+  name: string;
+  interval: number;
+}
+
+const SPEED_CONFIG: Record<string, SpeedConfig> = {
   slow: { name: "Slow", interval: 140 },
   medium: { name: "Medium", interval: 100 },
   fast: { name: "Fast", interval: 60 }
 };
 
-function SnakeGame() {
+interface Position {
+  x: number;
+  y: number;
+}
+
+interface Food extends Position {
+  isBonus: boolean;
+}
+
+const SnakeGame: React.FC = () => {
   const { stats, recordResult } = useContext(ScoreContext);
 
-  const canvasRef = useRef(null);
-  const [speed, setSpeed] = useState("medium");
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [speed, setSpeed] = useState<string>("medium");
   
-  const [snake, setSnake] = useState([
+  const [snake, setSnake] = useState<Position[]>([
     { x: 10, y: 10 },
     { x: 10, y: 11 },
     { x: 10, y: 12 }
   ]);
-  const [dir, setDir] = useState("UP");
-  const [food, setFood] = useState({ x: 5, y: 5, isBonus: false });
+  const [dir, setDir] = useState<"UP" | "DOWN" | "LEFT" | "RIGHT">("UP");
+  const [food, setFood] = useState<Food>({ x: 5, y: 5, isBonus: false });
   
-  const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(stats.snake?.highScore || 0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isGameOver, setIsGameOver] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
+  const [score, setScore] = useState<number>(0);
+  const [highScore, setHighScore] = useState<number>(stats.snake?.highScore || 0);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [isGameOver, setIsGameOver] = useState<boolean>(false);
+  const [hasStarted, setHasStarted] = useState<boolean>(false);
 
   const dirRef = useRef(dir);
   dirRef.current = dir;
 
   // Generate random food coordinate
-  const getRandomFood = (currentSnake) => {
-    let newFood;
+  const getRandomFood = (currentSnake: Position[]): Food => {
+    let newFood: Food;
     while (true) {
       const x = Math.floor(Math.random() * GRID_SIZE);
       const y = Math.floor(Math.random() * GRID_SIZE);
@@ -72,7 +86,7 @@ function SnakeGame() {
 
   // Keyboard Event Listener
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code)) {
         e.preventDefault();
       }
@@ -159,6 +173,7 @@ function SnakeGame() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     // Clear grid background
     ctx.fillStyle = "#0d1121";
@@ -209,19 +224,28 @@ function SnakeGame() {
       }
 
       ctx.beginPath();
-      ctx.roundRect(
-        seg.x * CELL_SIZE + 1,
-        seg.y * CELL_SIZE + 1,
-        CELL_SIZE - 2,
-        CELL_SIZE - 2,
-        index === 0 ? 6 : 4
-      );
+      if (typeof (ctx as any).roundRect === "function") {
+        (ctx as any).roundRect(
+          seg.x * CELL_SIZE + 1,
+          seg.y * CELL_SIZE + 1,
+          CELL_SIZE - 2,
+          CELL_SIZE - 2,
+          index === 0 ? 6 : 4
+        );
+      } else {
+        ctx.rect(
+          seg.x * CELL_SIZE + 1,
+          seg.y * CELL_SIZE + 1,
+          CELL_SIZE - 2,
+          CELL_SIZE - 2
+        );
+      }
       ctx.fill();
       ctx.restore();
     });
   }, [snake, food]);
 
-  const handleVirtualDir = (newDir) => {
+  const handleVirtualDir = (newDir: "UP" | "DOWN" | "LEFT" | "RIGHT") => {
     if (!hasStarted || isGameOver) return;
     const currentDir = dirRef.current;
     if (newDir === "UP" && currentDir !== "DOWN") setDir("UP");
@@ -331,6 +355,6 @@ function SnakeGame() {
       <Footer />
     </div>
   );
-}
+};
 
 export default SnakeGame;

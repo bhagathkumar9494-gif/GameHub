@@ -1,13 +1,13 @@
-import { useState, useContext } from "react";
+import React, { useState, useContext } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import GameCard from "../../components/GameCard/GameCard";
 import { AuthContext } from "../../context/AuthContext";
 import "./Games.css";
 
-function Games() {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [searchQuery, setSearchQuery] = useState("");
+const Games: React.FC = () => {
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const { favorites } = useContext(AuthContext);
 
   const allGames = [
@@ -147,6 +147,6 @@ function Games() {
       <Footer />
     </div>
   );
-}
+};
 
 export default Games;

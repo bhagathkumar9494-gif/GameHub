@@ -1,17 +1,24 @@
-import { useState, useContext } from "react";
+import React, { useState, useContext } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import { ScoreContext } from "../../context/ScoreContext";
 import { soundManager } from "../../utils/sound";
 import "./RockPaperScissors.css";
 
-const CHOICES_CLASSIC = [
+interface Choice {
+  id: string;
+  name: string;
+  icon: string;
+  beats: string[];
+}
+
+const CHOICES_CLASSIC: Choice[] = [
   { id: "rock", name: "Rock", icon: "🪨", beats: ["scissors"] },
   { id: "paper", name: "Paper", icon: "📄", beats: ["rock"] },
   { id: "scissors", name: "Scissors", icon: "✂️", beats: ["paper"] }
 ];
 
-const CHOICES_EXPANDED = [
+const CHOICES_EXPANDED: Choice[] = [
   { id: "rock", name: "Rock", icon: "🪨", beats: ["scissors", "lizard"] },
   { id: "paper", name: "Paper", icon: "📄", beats: ["rock", "spock"] },
   { id: "scissors", name: "Scissors", icon: "✂️", beats: ["paper", "lizard"] },
@@ -19,20 +26,20 @@ const CHOICES_EXPANDED = [
   { id: "spock", name: "Spock", icon: "🖖", beats: ["scissors", "rock"] }
 ];
 
-function RockPaperScissors() {
+const RockPaperScissors: React.FC = () => {
   const { recordResult } = useContext(ScoreContext);
 
-  const [mode, setMode] = useState("classic"); // "classic" (3) or "bonus" (5)
+  const [mode, setMode] = useState<"classic" | "bonus">("classic"); // "classic" (3) or "bonus" (5)
   const choices = mode === "classic" ? CHOICES_CLASSIC : CHOICES_EXPANDED;
 
-  const [playerChoice, setPlayerChoice] = useState(null);
-  const [computerChoice, setComputerChoice] = useState(null);
-  const [isRevealing, setIsRevealing] = useState(false);
-  const [result, setResult] = useState(null); // 'win', 'loss', 'draw'
-  const [streak, setStreak] = useState(0);
-  const [showRules, setShowRules] = useState(false);
+  const [playerChoice, setPlayerChoice] = useState<Choice | null>(null);
+  const [computerChoice, setComputerChoice] = useState<Choice | null>(null);
+  const [isRevealing, setIsRevealing] = useState<boolean>(false);
+  const [result, setResult] = useState<"win" | "loss" | "draw" | null>(null);
+  const [streak, setStreak] = useState<number>(0);
+  const [showRules, setShowRules] = useState<boolean>(false);
 
-  const handleSelectChoice = (choice) => {
+  const handleSelectChoice = (choice: Choice) => {
     if (isRevealing) return;
 
     soundManager.playClick();
@@ -182,6 +189,6 @@ function RockPaperScissors() {
       <Footer />
     </div>
   );
-}
+};
 
 export default RockPaperScissors;

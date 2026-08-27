@@ -1,8 +1,12 @@
-import { useContext } from "react";
-import { Route, Redirect } from "react-router-dom";
+import React, { useContext } from "react";
+import { Route, Redirect, RouteProps } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 
-function ProtectedRoute({ component: Component, ...rest }) {
+interface ProtectedRouteProps extends RouteProps {
+  component: React.ComponentType<any>;
+}
+
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ component: Component, ...rest }) => {
   const { isAuthenticated, loading, openAuthModal } = useContext(AuthContext);
 
   return (
@@ -26,6 +30,6 @@ function ProtectedRoute({ component: Component, ...rest }) {
       }}
     />
   );
-}
+};
 
 export default ProtectedRoute;

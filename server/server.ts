@@ -1,8 +1,10 @@
-const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
+import path from "path";
+import dotenv from "dotenv";
 
-const app = require("./app");
-const { initDb } = require("./db");
+dotenv.config({ path: path.join(__dirname, "..", ".env") });
+
+import app from "./app";
+import { initDb } from "./db";
 
 const PORT = process.env.PORT || 5000;
 

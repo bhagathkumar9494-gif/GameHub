@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import React, { useContext, useState } from "react";
 import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from "recharts";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
@@ -6,11 +6,11 @@ import { ScoreContext } from "../../context/ScoreContext";
 import { soundManager } from "../../utils/sound";
 import "./Stats.css";
 
-function Stats() {
+const Stats: React.FC = () => {
   const { stats, wins, losses, ties, totalPlayed, resetAllStats } = useContext(ScoreContext);
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState<boolean>(false);
 
-  const winRate = totalPlayed > 0 ? ((wins / totalPlayed) * 100).toFixed(1) : 0;
+  const winRate = totalPlayed > 0 ? ((wins / totalPlayed) * 100).toFixed(1) : "0";
 
   // Chart data for Win/Loss/Tie Pie
   const pieData = [
@@ -57,7 +57,7 @@ function Stats() {
       id: 5,
       title: "Memory Wizard 🧠",
       desc: "Complete Memory Game in under 30 seconds",
-      unlocked: stats.memory?.bestTime && stats.memory.bestTime <= 30
+      unlocked: !!(stats.memory?.bestTime && stats.memory.bestTime <= 30)
     }
   ];
 
@@ -127,13 +127,13 @@ function Stats() {
                     outerRadius={90}
                     paddingAngle={5}
                     dataKey="value"
-                    label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                    label={({ name, percent }: { name?: string; percent?: number }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}
                   >
                     {pieData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value) => [value, "Games"]} />
+                  <Tooltip formatter={(value: any) => [value, "Games"]} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
@@ -249,6 +249,6 @@ function Stats() {
       <Footer />
     </div>
   );
-}
+};
 
 export default Stats;

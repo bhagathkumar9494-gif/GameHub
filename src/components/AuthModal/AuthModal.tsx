@@ -1,8 +1,8 @@
-import { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, FormEvent } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import "./AuthModal.css";
 
-function AuthModal() {
+const AuthModal: React.FC = () => {
   const {
     authModalOpen,
     authModalMode,
@@ -13,12 +13,12 @@ function AuthModal() {
     openAuthModal,
   } = useContext(AuthContext);
 
-  const [mode, setMode] = useState(authModalMode);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [mode, setMode] = useState<"login" | "register">(authModalMode);
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     setMode(authModalMode);
@@ -27,7 +27,7 @@ function AuthModal() {
 
   if (!authModalOpen) return null;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setIsSubmitting(true);
@@ -41,7 +41,7 @@ function AuthModal() {
         }
         await register(name, email, password);
       }
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message || "Authentication failed.");
     } finally {
       setIsSubmitting(false);
@@ -164,6 +164,6 @@ function AuthModal() {
       </div>
     </div>
   );
-}
+};
 
 export default AuthModal;

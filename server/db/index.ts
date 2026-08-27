@@ -1,4 +1,4 @@
-const { Pool } = require("pg");
+import { Pool, QueryResult } from "pg";
 
 let rawDbUrl = process.env.DATABASE_URL || "";
 
@@ -27,17 +27,17 @@ const poolConfig = rawDbUrl
       port: parseInt(process.env.PGPORT || "5432", 10),
     };
 
-const pool = new Pool(poolConfig);
+export const pool = new Pool(poolConfig);
 
-pool.on("error", (err) => {
+pool.on("error", (err: Error) => {
   console.error("Unexpected error on idle PostgreSQL client", err);
 });
 
 // Helper function for running parameterized queries
-const query = (text, params) => pool.query(text, params);
+export const query = (text: string, params?: any[]): Promise<QueryResult<any>> => pool.query(text, params);
 
 // Auto-initialize tables if they do not exist
-const initDb = async () => {
+export const initDb = async (): Promise<void> => {
   const createUsersTable = `
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -62,13 +62,7 @@ const initDb = async () => {
     await pool.query(createUsersTable);
     await pool.query(createFavoritesTable);
     console.log("✅ PostgreSQL tables (users, favorites) verified/created successfully on Supabase!");
-  } catch (error) {
+  } catch (error: any) {
     console.error("⚠️ PostgreSQL DB Error:", error.message || error);
   }
-};
-
-module.exports = {
-  pool,
-  query,
-  initDb,
 };

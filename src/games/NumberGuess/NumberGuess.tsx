@@ -1,29 +1,47 @@
-import { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, FormEvent } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import { ScoreContext } from "../../context/ScoreContext";
 import { soundManager } from "../../utils/sound";
 import "./NumberGuess.css";
 
-const DIFFICULTY_CONFIG = {
+interface DiffConfig {
+  name: string;
+  maxRange: number;
+  maxAttempts: number;
+}
+
+const DIFFICULTY_CONFIG: Record<string, DiffConfig> = {
   easy: { name: "Easy", maxRange: 50, maxAttempts: 10 },
   medium: { name: "Medium", maxRange: 100, maxAttempts: 7 },
   hard: { name: "Hard", maxRange: 500, maxAttempts: 5 }
 };
 
-function NumberGuess() {
+interface Attempt {
+  number: number;
+  direction: "higher" | "lower" | "correct";
+  closeness: string;
+  diff: number;
+}
+
+interface Feedback {
+  message: string;
+  type: "info" | "warning" | "success" | "error";
+}
+
+const NumberGuess: React.FC = () => {
   const { recordResult } = useContext(ScoreContext);
 
-  const [difficulty, setDifficulty] = useState("medium");
+  const [difficulty, setDifficulty] = useState<string>("medium");
   const config = DIFFICULTY_CONFIG[difficulty];
 
-  const [targetNumber, setTargetNumber] = useState(1);
-  const [guessInput, setGuessInput] = useState("");
-  const [attempts, setAttempts] = useState([]);
-  const [gameState, setGameState] = useState("playing"); // "playing", "won", "lost"
-  const [feedback, setFeedback] = useState(null);
-  const [hint, setHint] = useState("");
-  const [showHint, setShowHint] = useState(false);
+  const [targetNumber, setTargetNumber] = useState<number>(1);
+  const [guessInput, setGuessInput] = useState<string>("");
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [gameState, setGameState] = useState<"playing" | "won" | "lost">("playing");
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [hint, setHint] = useState<string>("");
+  const [showHint, setShowHint] = useState<boolean>(false);
 
   // Initialize new game
   const initGame = (diff = difficulty) => {
@@ -44,7 +62,7 @@ function NumberGuess() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [difficulty]);
 
-  const handleGuessSubmit = (e) => {
+  const handleGuessSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (gameState !== "playing") return;
 
@@ -76,7 +94,7 @@ function NumberGuess() {
       closenessText = "❄️ ICE COLD! Go " + hintDir;
     }
 
-    const newAttempt = {
+    const newAttempt: Attempt = {
       number: num,
       direction: num < targetNumber ? "higher" : num > targetNumber ? "lower" : "correct",
       closeness: closenessText,
@@ -211,6 +229,6 @@ function NumberGuess() {
       <Footer />
     </div>
   );
-}
+};
 
 export default NumberGuess;

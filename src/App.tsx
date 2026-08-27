@@ -1,8 +1,9 @@
+import React from "react";
 import AppRouter from "./routes/AppRouter";
 import { ScoreProvider } from "./context/ScoreContext";
 import { AuthProvider } from "./context/AuthContext";
 
-function App() {
+const App: React.FC = () => {
   return (
     <AuthProvider>
       <ScoreProvider>
@@ -10,6 +11,6 @@ function App() {
       </ScoreProvider>
     </AuthProvider>
   );
-}
+};
 
 export default App;

@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import { ScoreContext } from "../../context/ScoreContext";
@@ -11,28 +11,36 @@ const WINNING_COMBOS = [
   [0, 4, 8], [2, 4, 6]             // Diagonals
 ];
 
-function TicTacToe() {
+type PlayerSymbol = "X" | "O";
+type CellValue = PlayerSymbol | null;
+
+interface WinResult {
+  winner: PlayerSymbol | "Tie";
+  combo: number[] | null;
+}
+
+const TicTacToe: React.FC = () => {
   const { recordResult } = useContext(ScoreContext);
 
-  const [board, setBoard] = useState(Array(9).fill(null));
-  const [isXNext, setIsXNext] = useState(true);
-  const [vsAI, setVsAI] = useState(true);
-  const [aiDifficulty, setAiDifficulty] = useState("smart"); // "easy" or "smart"
-  const [playerSymbol] = useState("X");
-  const [winningLine, setWinningLine] = useState(null);
-  const [winner, setWinner] = useState(null); // 'X', 'O', or 'Tie'
+  const [board, setBoard] = useState<CellValue[]>(Array(9).fill(null));
+  const [isXNext, setIsXNext] = useState<boolean>(true);
+  const [vsAI, setVsAI] = useState<boolean>(true);
+  const [aiDifficulty, setAiDifficulty] = useState<"easy" | "smart">("smart");
+  const [playerSymbol] = useState<PlayerSymbol>("X");
+  const [winningLine, setWinningLine] = useState<number[] | null>(null);
+  const [winner, setWinner] = useState<PlayerSymbol | "Tie" | null>(null);
   
-  const [scores, setScores] = useState({ X: 0, O: 0, ties: 0 });
+  const [scores, setScores] = useState<{ X: number; O: number; ties: number }>({ X: 0, O: 0, ties: 0 });
 
-  const aiSymbol = playerSymbol === "X" ? "O" : "X";
+  const aiSymbol: PlayerSymbol = playerSymbol === "X" ? "O" : "X";
   const isAiTurn = vsAI && ((isXNext && playerSymbol === "O") || (!isXNext && playerSymbol === "X"));
 
   // Check winner helper
-  const checkWinner = (currentBoard) => {
+  const checkWinner = (currentBoard: CellValue[]): WinResult | null => {
     for (let combo of WINNING_COMBOS) {
       const [a, b, c] = combo;
       if (currentBoard[a] && currentBoard[a] === currentBoard[b] && currentBoard[a] === currentBoard[c]) {
-        return { winner: currentBoard[a], combo };
+        return { winner: currentBoard[a] as PlayerSymbol, combo };
       }
     }
     if (currentBoard.every((cell) => cell !== null)) {
@@ -42,7 +50,7 @@ function TicTacToe() {
   };
 
   // Minimax algorithm for unbeatable AI
-  const minimax = (tempBoard, depth, isMaximizing) => {
+  const minimax = (tempBoard: CellValue[], depth: number, isMaximizing: boolean): number => {
     const result = checkWinner(tempBoard);
     if (result) {
       if (result.winner === aiSymbol) return 10 - depth;
@@ -75,14 +83,15 @@ function TicTacToe() {
     }
   };
 
-  const getBestMove = (currentBoard) => {
+  const getBestMove = (currentBoard: CellValue[]): number | null => {
     if (aiDifficulty === "easy") {
-      const available = currentBoard.map((val, idx) => (val === null ? idx : null)).filter((v) => v !== null);
+      const available = currentBoard.map((val, idx) => (val === null ? idx : null)).filter((v): v is number => v !== null);
+      if (available.length === 0) return null;
       return available[Math.floor(Math.random() * available.length)];
     }
 
     let bestScore = -Infinity;
-    let move = null;
+    let move: number | null = null;
     for (let i = 0; i < 9; i++) {
       if (currentBoard[i] === null) {
         currentBoard[i] = aiSymbol;
@@ -111,13 +120,13 @@ function TicTacToe() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isXNext, winner, vsAI, board]);
 
-  const handleCellClick = (index, isAi = false) => {
+  const handleCellClick = (index: number, isAi: boolean = false) => {
     if (board[index] || winner || (isAiTurn && !isAi)) return;
 
     soundManager.playMove();
 
     const newBoard = [...board];
-    const currentTurnSymbol = isXNext ? "X" : "O";
+    const currentTurnSymbol: PlayerSymbol = isXNext ? "X" : "O";
     newBoard[index] = currentTurnSymbol;
     setBoard(newBoard);
 
@@ -131,7 +140,8 @@ function TicTacToe() {
         setScores((prev) => ({ ...prev, ties: prev.ties + 1 }));
         recordResult("tictactoe", "tie");
       } else {
-        setScores((prev) => ({ ...prev, [winResult.winner]: prev[winResult.winner] + 1 }));
+        const wSymbol = winResult.winner;
+        setScores((prev) => ({ ...prev, [wSymbol]: prev[wSymbol] + 1 }));
         if (vsAI) {
           if (winResult.winner === playerSymbol) {
             recordResult("tictactoe", "win");
@@ -265,6 +275,6 @@ function TicTacToe() {
       <Footer />
     </div>
   );
-}
+};
 
 export default TicTacToe;

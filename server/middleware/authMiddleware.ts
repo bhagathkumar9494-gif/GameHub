@@ -1,8 +1,17 @@
-const jwt = require("jsonwebtoken");
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+
+export interface AuthRequest extends Request {
+  user?: {
+    id: number;
+    email: string;
+    name: string;
+  };
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || "gameverse_jwt_secret_key_2026";
 
-const authMiddleware = (req, res, next) => {
+export const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -15,7 +24,7 @@ const authMiddleware = (req, res, next) => {
   const token = authHeader.split(" ")[1];
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET) as { id: number; email: string; name: string };
     req.user = {
       id: decoded.id,
       email: decoded.email,
@@ -30,4 +39,4 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
-module.exports = authMiddleware;
+export default authMiddleware;
