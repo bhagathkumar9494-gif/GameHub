@@ -1,3 +1,5 @@
-*.ts linguist-detectable=true
-*.tsx linguist-detectable=true
+# Force GitHub Linguist to detect TypeScript and ignore build/lock files
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
 package-lock.json linguist-generated=true
+build/** linguist-vendored=true
